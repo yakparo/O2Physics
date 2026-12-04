@@ -258,7 +258,7 @@ class CloseTripletRejectionTrackTrackSigma0
   template <typename T1, typename T2, typename T3, typename T4, typename T5>
   [[nodiscard]] bool isCloseTriplet(T1 const& track1, T2 const& track2, T3 const& sigma0, T4 const& trackTable, T5 const& tripletHistManager)
   {
-    bool isClose12 = mCtrTrack12.isClosePair(track1, track2, trackTable, tripletHistManager);
+    bool isClose12 = mCtrTrack12.isClosePair(track1, track2, tripletHistManager);
     bool isClose1Sigma0 = mCtrTrack1Sigma0.isClosePair(track1, sigma0, trackTable, tripletHistManager);
     bool isClose2Sigma0 = mCtrTrack2Sigma0.isClosePair(track2, sigma0, trackTable, tripletHistManager);
     return isClose12 || isClose1Sigma0 || isClose2Sigma0;
