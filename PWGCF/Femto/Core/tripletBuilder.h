@@ -23,6 +23,7 @@
 #include "PWGCF/Femto/Core/modes.h"
 #include "PWGCF/Femto/Core/pairHistManager.h"
 #include "PWGCF/Femto/Core/particleCleaner.h"
+#include "PWGCF/Femto/Core/photonHistManager.h"
 #include "PWGCF/Femto/Core/sigma0HistManager.h"
 #include "PWGCF/Femto/Core/trackHistManager.h"
 #include "PWGCF/Femto/Core/tripletCleaner.h"
@@ -1037,7 +1038,8 @@ class TripletTrackTrackSigma0Builder
             typename T17,
             typename T18,
             typename T19,
-            typename T20>
+            typename T20,
+            typename T21>
   void init(o2::framework::HistogramRegistry* registry,
             T1 const& confCollisionBinning,
             T2 const& confTrackSelection1,
@@ -1056,9 +1058,10 @@ class TripletTrackTrackSigma0Builder
             std::map<T15, std::vector<o2::framework::AxisSpec>> const& sigma0histSpec,
             std::map<T16, std::vector<o2::framework::AxisSpec>> const& posDauHistSpec,
             std::map<T17, std::vector<o2::framework::AxisSpec>> const& negDauHistSpec,
-            std::map<T18, std::vector<o2::framework::AxisSpec>> const& tripletHistSpec,
-            std::map<T19, std::vector<o2::framework::AxisSpec>> const& ctrHistSpec,
-            std::map<T20, std::vector<o2::framework::AxisSpec>> const& tripletCleanerHistSpec)
+            std::map<T18, std::vector<o2::framework::AxisSpec>> const& photonHistSpec,
+            std::map<T19, std::vector<o2::framework::AxisSpec>> const& tripletHistSpec,
+            std::map<T20, std::vector<o2::framework::AxisSpec>> const& ctrHistSpec,
+            std::map<T21, std::vector<o2::framework::AxisSpec>> const& tripletCleanerHistSpec)
   {
     // check if correlating the same track species/selections or not
     mTrack1Track2AreSameSpecies = confMixing.particle12AreSameSpecies.value;
@@ -1077,14 +1080,14 @@ class TripletTrackTrackSigma0Builder
       // Track1 & Track2 are the same species and track 3 is Sigma0
       mCleaner1.init(confCleaner1);
       mTrackHistManager1Se.template init<modeSe>(registry, trackHistSpec1, confTrackSelection1);
-      mSigma0HistManagerSe.template init<modeSe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec);
+      mSigma0HistManagerSe.template init<modeSe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec, photonHistSpec);
 
       mTripletHistManagerSe.setMass(confTrackSelection1.pdgCodeAbs.value, confTrackSelection1.pdgCodeAbs.value, confSigma0Selection.pdgCodeAbs.value);
       mTripletHistManagerSe.setCharge(confTrackSelection1.chargeAbs.value, confTrackSelection1.chargeAbs.value, 1);
       mCtrSe.init(registry, ctrHistSpec, confCtr, confTrackSelection1.chargeAbs.value, confTrackSelection1.chargeAbs.value);
 
       mTrackHistManager1Me.template init<modeMe>(registry, trackHistSpec1, confTrackSelection1);
-      mSigma0HistManagerMe.template init<modeMe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec);
+      mSigma0HistManagerMe.template init<modeMe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec, photonHistSpec);
 
       mTripletHistManagerMe.setMass(confTrackSelection1.pdgCodeAbs.value, confTrackSelection1.pdgCodeAbs.value, confSigma0Selection.pdgCodeAbs.value);
       mTripletHistManagerMe.setCharge(confTrackSelection1.chargeAbs.value, confTrackSelection1.chargeAbs.value, 1);
@@ -1095,14 +1098,14 @@ class TripletTrackTrackSigma0Builder
       mCleaner2.init(confCleaner2);
       mTrackHistManager1Se.template init<modeSe>(registry, trackHistSpec1, confTrackSelection1);
       mTrackHistManager2Se.template init<modeSe>(registry, trackHistSpec2, confTrackSelection2);
-      mSigma0HistManagerSe.template init<modeSe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec);
+      mSigma0HistManagerSe.template init<modeSe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec, photonHistSpec);
 
       mTripletHistManagerSe.setMass(confTrackSelection1.pdgCodeAbs.value, confTrackSelection2.pdgCodeAbs.value, confSigma0Selection.pdgCodeAbs.value);
       mTripletHistManagerSe.setCharge(confTrackSelection1.chargeAbs.value, confTrackSelection2.chargeAbs.value, 1);
       mCtrSe.init(registry, ctrHistSpec, confCtr, confTrackSelection1.chargeAbs.value, confTrackSelection2.chargeAbs.value);
 
       mTrackHistManager1Me.template init<modeMe>(registry, trackHistSpec1, confTrackSelection1);
-      mSigma0HistManagerMe.template init<modeMe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec);
+      mSigma0HistManagerMe.template init<modeMe>(registry, sigma0histSpec, confSigma0Selection, posDauHistSpec, negDauHistSpec, photonHistSpec);
       mTrackHistManager2Me.template init<modeMe>(registry, trackHistSpec2, confTrackSelection2);
 
       mTripletHistManagerMe.setMass(confTrackSelection1.pdgCodeAbs.value, confTrackSelection2.pdgCodeAbs.value, confSigma0Selection.pdgCodeAbs.value);
@@ -1131,8 +1134,8 @@ class TripletTrackTrackSigma0Builder
 
   // data
   /// \return true if at least one triplet passed all triplet selections (usable as triplet trigger)
-  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6>
-  bool processSameEvent(T1 const& col, T2& trackTable, T3& partition1, T4& partition2, T5& partition3, T6& cache)
+  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7>
+  bool processSameEvent(T1 const& col, T2& trackTable, T3& partition1, T4& partition2, T5& partition3, T6 const& photonTable, T7& cache)
   {
     tripletprocesshelpers::TripletOrder tripletOrder = tripletprocesshelpers::kOrder123;
     if (mTrack1Track2AreSameSpecies) {
@@ -1145,7 +1148,7 @@ class TripletTrackTrackSigma0Builder
       if (mMixIdenticalParticles) {
         tripletOrder = static_cast<tripletprocesshelpers::TripletOrder>(mDist(mRng));
       }
-      return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, sigma0Slice, col, mTrackHistManager1Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCtrSe, mTcSe, tripletOrder, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tie(trackTable));
+      return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, sigma0Slice, col, mTrackHistManager1Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCtrSe, mTcSe, tripletOrder, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tie(trackTable, photonTable));
     }
 
     auto trackSlice1 = partition1->sliceByCached(o2::aod::femtobase::stored::fColId, col.globalIndex(), cache);
@@ -1155,13 +1158,13 @@ class TripletTrackTrackSigma0Builder
       return false;
     }
     mCtrSe.setMagField(col.magField());
-    return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, trackSlice2, sigma0Slice, col, mTrackHistManager1Se, mTrackHistManager2Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCtrSe, mTcSe, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+    return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, trackSlice2, sigma0Slice, col, mTrackHistManager1Se, mTrackHistManager2Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCtrSe, mTcSe, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
   }
 
   // mc
   /// \return true if at least one triplet passed all triplet selections (usable as triplet trigger)
-  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9, typename T10>
-  bool processSameEvent(T1 const& col, T2 const& mcCols, T3& trackTable, T4& partition1, T5& partition2, T6& partition3, T7 const& mcParticles, T8 const& mcMothers, T9 const& mcPartonicMothers, T10& cache)
+  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9, typename T10, typename T11>
+  bool processSameEvent(T1 const& col, T2 const& mcCols, T3& trackTable, T4& partition1, T5& partition2, T6& partition3, T7 const& photonTable, T8 const& mcParticles, T9 const& mcMothers, T10 const& mcPartonicMothers, T11& cache)
   {
     tripletprocesshelpers::TripletOrder tripletOrder = tripletprocesshelpers::kOrder123;
     if (mTrack1Track2AreSameSpecies) {
@@ -1174,7 +1177,7 @@ class TripletTrackTrackSigma0Builder
       if (mMixIdenticalParticles) {
         tripletOrder = static_cast<tripletprocesshelpers::TripletOrder>(mDist(mRng));
       }
-      return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, sigma0Slice, mcParticles, mcMothers, mcPartonicMothers, col, mcCols, mTrackHistManager1Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCleaner1, mSigma0Cleaner, mCtrSe, mTcSe, tripletOrder, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tie(trackTable));
+      return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, sigma0Slice, mcParticles, mcMothers, mcPartonicMothers, col, mcCols, mTrackHistManager1Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCleaner1, mSigma0Cleaner, mCtrSe, mTcSe, tripletOrder, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tie(trackTable, photonTable));
     }
 
     auto trackSlice1 = partition1->sliceByCached(o2::aod::femtobase::stored::fColId, col.globalIndex(), cache);
@@ -1184,23 +1187,23 @@ class TripletTrackTrackSigma0Builder
       return false;
     }
     mCtrSe.setMagField(col.magField());
-    return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, trackSlice2, sigma0Slice, mcParticles, mcMothers, mcPartonicMothers, col, mcCols, mTrackHistManager1Se, mTrackHistManager2Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrSe, mTcSe, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+    return tripletprocesshelpers::processSameEvent<mode>(trackSlice1, trackSlice2, sigma0Slice, mcParticles, mcMothers, mcPartonicMothers, col, mcCols, mTrackHistManager1Se, mTrackHistManager2Se, mSigma0HistManagerSe, mTripletHistManagerSe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrSe, mTcSe, mColHistManagerSe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
   }
 
   // data
-  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9>
-  void processMixedEvent(T1 const& cols, T2& trackTable, T3& partition1, T4& partition2, T5& partition3, T6& cache, T7& binsVtxMult, T8& binsVtxCent, T9& binsVtxMultCent)
+  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9, typename T10>
+  void processMixedEvent(T1 const& cols, T2& trackTable, T3& partition1, T4& partition2, T5& partition3, T6 const& photonTable, T7& cache, T8& binsVtxMult, T9& binsVtxCent, T10& binsVtxMultCent)
   {
     if (mTrack1Track2AreSameSpecies) {
       switch (mMixingPolicy) {
         case static_cast<int>(pairhistmanager::kVtxMult):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxMultCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition1, partition3, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         default:
           LOG(fatal) << "Invalid binning policy specifed. Breaking...";
@@ -1208,13 +1211,13 @@ class TripletTrackTrackSigma0Builder
     } else {
       switch (mMixingPolicy) {
         case static_cast<int>(pairhistmanager::kVtxMult):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxMultCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, partition1, partition2, partition3, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         default:
           LOG(fatal) << "Invalid binning policy specifed. Breaking...";
@@ -1223,19 +1226,19 @@ class TripletTrackTrackSigma0Builder
   }
 
   // mc — NOTE: now takes mcMothers, mcPartonicMothers (required by the fixed tripletprocesshelpers mc overload)
-  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9, typename T10, typename T11, typename T12, typename T13>
-  void processMixedEvent(T1 const& cols, T2 const& mcCols, T3& trackTable, T4& partition1, T5& partition2, T6& partition3, T7 const& mcParticles, T8 const& mcMothers, T9 const& mcPartonicMothers, T10& cache, T11& binsVtxMult, T12& binsVtxCent, T13& binsVtxMultCent)
+  template <modes::Mode mode, typename T1, typename T2, typename T3, typename T4, typename T5, typename T6, typename T7, typename T8, typename T9, typename T10, typename T11, typename T12, typename T13, typename T14>
+  void processMixedEvent(T1 const& cols, T2 const& mcCols, T3& trackTable, T4& partition1, T5& partition2, T6& partition3, T7 const& photonTable, T8 const& mcParticles, T9 const& mcMothers, T10 const& mcPartonicMothers, T11& cache, T12& binsVtxMult, T13& binsVtxCent, T14& binsVtxMultCent)
   {
     if (mTrack1Track2AreSameSpecies) {
       switch (mMixingPolicy) {
         case static_cast<int>(pairhistmanager::kVtxMult):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxMultCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition1, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner1, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager1Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         default:
           LOG(fatal) << "Invalid binning policy specifed. Breaking...";
@@ -1243,13 +1246,13 @@ class TripletTrackTrackSigma0Builder
     } else {
       switch (mMixingPolicy) {
         case static_cast<int>(pairhistmanager::kVtxMult):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMult, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         case static_cast<int>(pairhistmanager::kVtxMultCent):
-          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable));
+          tripletprocesshelpers::processMixedEvent<mode>(cols, mcCols, partition1, partition2, partition3, mcParticles, mcMothers, mcPartonicMothers, cache, binsVtxMultCent, mMixingDepth, mTripletHistManagerMe, mCleaner1, mCleaner2, mSigma0Cleaner, mCtrMe, mTcMe, mEventStride, mTrackHistManager1Me, mTrackHistManager2Me, mSigma0HistManagerMe, mColHistManagerMe, std::tie(trackTable), std::tie(trackTable), std::tuple<>{}, std::tuple<>{}, std::tie(trackTable, photonTable));
           break;
         default:
           LOG(fatal) << "Invalid binning policy specifed. Breaking...";
@@ -1262,12 +1265,12 @@ class TripletTrackTrackSigma0Builder
   colhistmanager::CollisionHistManager<colhistmanager::PrefixSe> mColHistManagerSe;
   trackhistmanager::TrackHistManager<trackhistmanager::PrefixTrack1Se> mTrackHistManager1Se;
   trackhistmanager::TrackHistManager<trackhistmanager::PrefixTrack2Se> mTrackHistManager2Se;
-  sigma0histmanager::Sigma0HistManager<sigma0histmanager::PrefixSigma0Se, trackhistmanager::PrefixSigma0PosDaughterSe, trackhistmanager::PrefixSigma0NegDaughterSe> mSigma0HistManagerSe;
+  sigma0histmanager::Sigma0HistManager<sigma0histmanager::PrefixSigma0Se, trackhistmanager::PrefixSigma0PosDaughterSe, trackhistmanager::PrefixSigma0NegDaughterSe, photonhistmanager::PrefixSigma0PhotonDauSe> mSigma0HistManagerSe;
   // ME triplets
   colhistmanager::CollisionHistManager<colhistmanager::PrefixMe> mColHistManagerMe;
   trackhistmanager::TrackHistManager<trackhistmanager::PrefixTrack1Me> mTrackHistManager1Me;
   trackhistmanager::TrackHistManager<trackhistmanager::PrefixTrack2Me> mTrackHistManager2Me;
-  sigma0histmanager::Sigma0HistManager<sigma0histmanager::PrefixSigma0Me, trackhistmanager::PrefixSigma0PosDaughterMe, trackhistmanager::PrefixSigma0NegDaughterMe> mSigma0HistManagerMe;
+  sigma0histmanager::Sigma0HistManager<sigma0histmanager::PrefixSigma0Me, trackhistmanager::PrefixSigma0PosDaughterMe, trackhistmanager::PrefixSigma0NegDaughterMe, photonhistmanager::PrefixSigma0PhotonDauMe> mSigma0HistManagerMe;
   particlecleaner::ParticleCleaner mCleaner1;
   particlecleaner::ParticleCleaner mCleaner2;
   particlecleaner::ParticleCleaner mSigma0Cleaner;
